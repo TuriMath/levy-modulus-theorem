@@ -1,1 +1,4 @@
 # sha256  path. Statements locked after their A<->B PR merged. Lines are only ever added (scripts/gate.py, check 6).
+2caaaac27318c7a903254c2510a80030892a674ea0fe302ccef1879b5528d473  Theorems/LevyModulusTheorem/A.lean
+e80df71f223048add74d84fbad1ceeb60bd83734c8456e656b8493e80381e669  Theorems/LevyModulusTheorem/B.lean
+7a738b4df3ce0dd24c9bc8080bf0d30c2400cf554662c17d578cfae9a20da8a7  Theorems/LevyModulusTheorem/Equiv.lean
