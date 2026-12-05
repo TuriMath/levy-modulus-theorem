@@ -14,7 +14,7 @@ Mathlib at the pin defines `IsBrownianReal` but does not construct a process sat
 
 ## Proof
 
-The proof is of statement B, transferred to A through the equivalence. Upper half: a Chernoff bound and a union bound over dyadic pairs, Borel–Cantelli, then dyadic chaining and a choice of level n with (n+1)³/2^{n+1} < h ≤ n³/2^n (`Upper.lean`, `Chain.lean`, `UpperDet.lean`). Lower half: independence of increments on the grid k/m, a Gaussian lower-tail bound for an interval, Borel–Cantelli, then comparison across h ∈ (1/(m+1), 1/m] (`Lower.lean`). Mathlib has no Gaussian lower tail and no Brownian modulus result, so these are proved here. All exponents go through exp and log, with no real powers.
+The proof is of statement B, transferred to A through the equivalence. Upper half: a Chernoff bound and a union bound over dyadic pairs, Borel–Cantelli, then dyadic chaining and a choice of level n with (n+1)³/2^{n+1} < h ≤ n³/2^n (`Tail.lean`, `Upper.lean`, `Chain.lean`, `UpperDet.lean`). Lower half: independence of increments on the grid k/m, a Gaussian lower-tail bound for an interval, Borel–Cantelli, then comparison across h ∈ (1/(m+1), 1/m] (`Lower.lean`). Mathlib has no Gaussian lower tail and no Brownian modulus result, so these are proved here. All exponents go through exp and log, with no real powers.
 
 ## Check it yourself
 
