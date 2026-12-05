@@ -1,0 +1,14 @@
+{
+  "slug": "LevyModulusTheorem",
+  "issue": "TuriMath/levy-modulus-theorem#1",
+  "tier": 3,
+  "source": "Wikipedia, Lévy's modulus of continuity theorem (Statement of the result); Lévy 1954 p. 172; Mörters–Peres Thm 1.14; Karatzas–Shreve Thm 2.9.25",
+  "statement_provenance": "blind-double",
+  "verdict": "proved",
+  "attempts": {"formalize_rounds": 2, "equiv": 2, "prove": 2},
+  "mathlib_lemmas": ["measure_ge_le_exp_mul_mgf", "mgf_gaussianReal", "integrable_exp_mul_gaussianReal", "gaussianReal_neg", "gaussianReal_apply", "nullSingletonClass_gaussianReal", "iIndepFun.meas_iInter", "ae_eventually_notMem", "measure_biUnion_finset_le", "summable_pow_mul_geometric_of_norm_lt_one", "Real.summable_one_div_nat_pow", "Real.pow_div_factorial_le_exp", "Real.log_le_sub_one_of_pos", "tendsto_pow_const_div_const_pow_of_one_lt", "Nat.floor_div_ofNat"],
+  "calibration": false,
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "notes": "Proved statement B (elementary Wiener process, ε–δ) and transferred to A via the locked equiv. Upper half: Chernoff + union bound over dyadic pairs with k ≤ n³+1 steps, Borel–Cantelli, then dyadic floor chaining (one-step increments dominated by 3m·2^{-m/2}) and a level choice n with (n+1)³/2^{n+1} < h ≤ n³/2^n; key comparison u·log(1/u) ≤ H·log(1/h) + H via log x ≤ x − 1. Lower half: independence on grid k/m, Gaussian interval lower bound N(0,v)(a, a+√v] ≥ e^{−(a+√v)²/2v}/√(2π), (1−q)^m ≤ e^{−qm} ≤ k!/(qm)^k = O(1/m²), Borel–Cantelli, then h ∈ (1/(m+1), 1/m]. No rpow anywhere: all exponents via exp/log. Mathlib has no Gaussian lower tail or Brownian modulus, so everything is built here. Hypotheses' joint satisfiability (existence of Brownian motion) is not in Mathlib at the pin; see issue."
+}
