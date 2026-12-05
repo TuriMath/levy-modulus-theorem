@@ -16,13 +16,16 @@ two ε–δ bounds it amounts to (no `sSup`, no filters).
 ## Mapping, source → Lean
 
 * "Ω", the probability space            → `Ω : Type`, `[MeasurableSpace Ω]`, `P` with `[IsProbabilityMeasure P]`.
-* "B : [0, 1] × Ω → ℝ"                  → `B : ℝ → Ω → ℝ`; only times in `Icc 0 1` are ever used.
-* "standard Wiener process"              → `IsStdWienerOnUnit P B`:
+* "B : [0, 1] × Ω → ℝ"                  → `B : ℝ → Ω → ℝ`, a Wiener process on the half-line
+                                           `t ≥ 0`, looked at only on `Icc 0 1` in the conclusion
+                                           (the issue notes allow a process on [0, ∞) restricted
+                                           to [0, 1]; times `t < 0` are never used).
+* "standard Wiener process"              → `IsStdWiener P B`:
     - B₀ = 0                             → `start_zero` (almost surely);
-    - B_t − B_s ~ N(0, t − s), s ≤ t     → `increment_law` (law under `P` is `gaussianReal 0 (t - s)`);
+    - B_t − B_s ~ N(0, t − s), 0 ≤ s ≤ t → `increment_law` (law under `P` is `gaussianReal 0 (t - s)`);
     - independent increments             → `indep_increments` (increments over any increasing
-                                           finite grid in [0,1] are mutually independent, `iIndepFun`);
-    - continuous paths                   → `continuous_paths` (almost surely, on `Icc 0 1`).
+                                           finite grid in [0, ∞) are mutually independent, `iIndepFun`);
+    - continuous paths                   → `continuous_paths` (almost surely, on `Ici 0`).
 * "√(2 h log(1/h))"                      → `levyModulus h = Real.sqrt (2 * h * Real.log (1 / h))`
                                            (natural log; positive for 0 < h < 1).
 * "almost surely"                        → `∀ᵐ ω ∂P`.
@@ -46,27 +49,26 @@ namespace TuriMath.LevyModulusTheorem.B
 /-- Lévy's modulus `√(2 h log(1/h))`. -/
 noncomputable def levyModulus (h : ℝ) : ℝ := Real.sqrt (2 * h * Real.log (1 / h))
 
-/-- `B` is a standard Wiener process on the time interval `[0, 1]` under `P`,
+/-- `B` is a standard Wiener process on the times `t ≥ 0` under `P`,
 spelled out by its defining properties. -/
-structure IsStdWienerOnUnit {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
+structure IsStdWiener {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     (B : ℝ → Ω → ℝ) : Prop where
   /-- `B₀ = 0` almost surely. -/
   start_zero : ∀ᵐ ω ∂P, B 0 ω = 0
-  /-- For `0 ≤ s ≤ t ≤ 1`, the increment `B_t − B_s` is normal with mean 0 and variance `t − s`. -/
-  increment_law : ∀ s t : ℝ, 0 ≤ s → s ≤ t → t ≤ 1 →
+  /-- For `0 ≤ s ≤ t`, the increment `B_t − B_s` is normal with mean 0 and variance `t − s`. -/
+  increment_law : ∀ s t : ℝ, 0 ≤ s → s ≤ t →
     P.map (fun ω => B t ω - B s ω) = gaussianReal 0 (Real.toNNReal (t - s))
-  /-- For any grid `0 ≤ τ₀ ≤ τ₁ ≤ … ≤ τₙ ≤ 1`, the increments `B_{τᵢ₊₁} − B_{τᵢ}` are
+  /-- For any grid `0 ≤ τ₀ ≤ τ₁ ≤ … ≤ τₙ`, the increments `B_{τᵢ₊₁} − B_{τᵢ}` are
   mutually independent. -/
   indep_increments : ∀ (n : ℕ) (τ : Fin (n + 1) → ℝ), Monotone τ → 0 ≤ τ 0 →
-    τ (Fin.last n) ≤ 1 →
     iIndepFun (fun (i : Fin n) (ω : Ω) => B (τ i.succ) ω - B (τ i.castSucc) ω) P
-  /-- Almost every sample path is continuous on `[0, 1]`. -/
-  continuous_paths : ∀ᵐ ω ∂P, ContinuousOn (fun t => B t ω) (Icc 0 1)
+  /-- Almost every sample path is continuous on `[0, ∞)`. -/
+  continuous_paths : ∀ᵐ ω ∂P, ContinuousOn (fun t => B t ω) (Ici 0)
 
 /-- **Lévy's modulus of continuity theorem**, elementary ε–δ form. -/
 def Statement : Prop :=
   ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (B : ℝ → Ω → ℝ), IsStdWienerOnUnit P B →
+    (B : ℝ → Ω → ℝ), IsStdWiener P B →
     ∀ᵐ ω ∂P, ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ h : ℝ, 0 < h → h < δ →
       (∀ t t' : ℝ, t ∈ Icc (0 : ℝ) 1 → t' ∈ Icc (0 : ℝ) 1 → |t - t'| ≤ h →
           |B t' ω - B t ω| ≤ (1 + ε) * levyModulus h) ∧
@@ -75,7 +77,7 @@ def Statement : Prop :=
 
 /-! ## Sanity section
 
-Joint satisfiability of `IsStdWienerOnUnit` is the existence of Brownian motion, which is not
+Joint satisfiability of `IsStdWiener` is the existence of Brownian motion, which is not
 in Mathlib at the pin (fc4f59e has `IsBrownianReal` but no construction). What we can check: -/
 
 /-- The modulus is positive on `(0, 1)`, so the ratio in the source is well defined there. -/
@@ -97,9 +99,9 @@ example : levyModulus 1 = 0 := by simp [levyModulus]
 /-- The hypothesis is not vacuous-by-triviality: the zero process is *not* a standard Wiener
 process (its increment `B₁ − B₀` is the point mass at 0, not `N(0, 1)`). -/
 example (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] :
-    ¬ IsStdWienerOnUnit P (fun _ _ => (0 : ℝ)) := by
+    ¬ IsStdWiener P (fun _ _ => (0 : ℝ)) := by
   intro hW
-  have h := hW.increment_law 0 1 le_rfl zero_le_one le_rfl
+  have h := hW.increment_law 0 1 le_rfl zero_le_one
   have h' := congrArg (fun μ : Measure ℝ => μ {0}) h
   simp only [sub_self, Measure.map_const, measure_univ, one_smul, sub_zero,
     Real.toNNReal_one] at h'
